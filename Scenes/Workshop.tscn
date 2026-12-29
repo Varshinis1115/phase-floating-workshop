@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/workshop.gd" id="1_script"]
+[ext_resource type="Theme" path="res://UI/ui_theme.tres" id="2_theme"]
+
+[node name="Workshop" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Instructions" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 600.0
+offset_bottom = 60.0
+theme = ExtResource("2_theme")
+text = "Workshop  |  Move with WASD or arrow keys  |  Esc: menu"
