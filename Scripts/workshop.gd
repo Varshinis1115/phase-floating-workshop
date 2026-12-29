@@ -1,24 +1,10 @@
 extends Node2D
 
-const MOVE_SPEED := 240.0
-const START_POSITION := Vector2(640.0, 622.0)
 
-var player_position := START_POSITION
-
-
-func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("ui_cancel"):
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
 		get_tree().change_scene_to_file("res://Scenes/MainMenu.tscn")
-		return
-
-	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	direction.x += float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
-	direction.y += float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
-	direction = direction.normalized()
-	player_position += direction * MOVE_SPEED * delta
-	player_position.x = clampf(player_position.x, 74.0, 1206.0)
-	player_position.y = clampf(player_position.y, 80.0, 622.0)
-	queue_redraw()
+		get_viewport().set_input_as_handled()
 
 
 func _draw() -> void:
@@ -42,9 +28,6 @@ func _draw() -> void:
 	_draw_platform(Rect2(Vector2(470.0, 425.0), Vector2(220.0, 24.0)), platform_color)
 	_draw_platform(Rect2(Vector2(790.0, 340.0), Vector2(220.0, 24.0)), platform_color)
 	_draw_platform(Rect2(Vector2(330.0, 270.0), Vector2(180.0, 24.0)), platform_color)
-
-	draw_circle(player_position, 18.0, Color(0.98, 0.76, 0.39))
-	draw_circle(player_position + Vector2(6.0, -4.0), 3.0, Color(0.08, 0.12, 0.2))
 
 
 func _draw_platform(platform_rect: Rect2, platform_color: Color) -> void:

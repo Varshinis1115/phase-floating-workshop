@@ -1,7 +1,29 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://Scripts/workshop.gd" id="1_script"]
 [ext_resource type="Theme" path="res://UI/ui_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="3_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left_wall"]
+size = Vector2(56, 640)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right_wall"]
+size = Vector2(56, 640)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1280, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform_1"]
+size = Vector2(250, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform_2"]
+size = Vector2(220, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform_3"]
+size = Vector2(220, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform_4"]
+size = Vector2(180, 24)
 
 [node name="Workshop" type="Node2D"]
 script = ExtResource("1_script")
@@ -14,12 +36,59 @@ limit_top = 0
 limit_right = 1280
 limit_bottom = 720
 
+[node name="SolidGeometry" type="Node2D" parent="."]
+
+[node name="LeftWall" type="StaticBody2D" parent="SolidGeometry"]
+position = Vector2(28, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidGeometry/LeftWall"]
+shape = SubResource("RectangleShape2D_left_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="SolidGeometry"]
+position = Vector2(1252, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidGeometry/RightWall"]
+shape = SubResource("RectangleShape2D_right_wall")
+
+[node name="Floor" type="StaticBody2D" parent="SolidGeometry"]
+position = Vector2(640, 680)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidGeometry/Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Platform1" type="StaticBody2D" parent="SolidGeometry"]
+position = Vector2(275, 522)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidGeometry/Platform1"]
+shape = SubResource("RectangleShape2D_platform_1")
+
+[node name="Platform2" type="StaticBody2D" parent="SolidGeometry"]
+position = Vector2(580, 437)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidGeometry/Platform2"]
+shape = SubResource("RectangleShape2D_platform_2")
+
+[node name="Platform3" type="StaticBody2D" parent="SolidGeometry"]
+position = Vector2(900, 352)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidGeometry/Platform3"]
+shape = SubResource("RectangleShape2D_platform_3")
+
+[node name="Platform4" type="StaticBody2D" parent="SolidGeometry"]
+position = Vector2(420, 282)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidGeometry/Platform4"]
+shape = SubResource("RectangleShape2D_platform_4")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(640, 619)
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="Instructions" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 20.0
-offset_right = 600.0
+offset_right = 900.0
 offset_bottom = 60.0
 theme = ExtResource("2_theme")
-text = "Workshop  |  Move with WASD or arrow keys  |  Esc: menu"
+text = "Workshop  |  Move: A/D or arrows  |  Jump: Space  |  Esc: menu"
