@@ -10,6 +10,9 @@ scene is `Scenes/MainMenu.tscn`.
 Choose **Start** to enter the workshop. Move with WASD or the arrow keys, and
 press Esc to return to the menu.
 
+The workshop uses a fixed camera to show the whole 1280 x 720 room, with
+placeholder side walls, a floor, and four platforms at different heights.
+
 ## Folders
 
 - `Scenes/` contains the main menu and workshop scenes.
