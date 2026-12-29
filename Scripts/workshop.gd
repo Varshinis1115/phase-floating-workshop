@@ -1,5 +1,105 @@
 extends Node2D
 
+@onready var selected_label: Label = $HUD/ControlPanel/SelectedLabel
+@onready var flow_slider: HSlider = $HUD/ControlPanel/FlowRow/FlowSlider
+@onready var flow_value: Label = $HUD/ControlPanel/FlowRow/FlowValue
+@onready var gate_button: Button = $HUD/ControlPanel/GateButton
+
+var devices: Array[WorkshopDevice] = []
+var selected_device: WorkshopDevice
+
+
+func _ready() -> void:
+	for child in $Devices.get_children():
+		var device := child as WorkshopDevice
+		if device:
+			devices.append(device)
+			device.selection_requested.connect(_select_device)
+
+	flow_slider.value_changed.connect(_on_flow_changed)
+	gate_button.pressed.connect(_toggle_selected_gate)
+	if not devices.is_empty():
+		_select_device(devices[0])
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+
+	match event.physical_keycode:
+		KEY_Q:
+			_cycle_device(-1)
+		KEY_E:
+			_cycle_device(1)
+		KEY_UP:
+			_adjust_selected_flow(5.0)
+		KEY_DOWN:
+			_adjust_selected_flow(-5.0)
+		KEY_ENTER:
+			_toggle_selected_gate()
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+
+func _select_device(device: WorkshopDevice) -> void:
+	if selected_device:
+		selected_device.set_selected(false)
+	selected_device = device
+	selected_device.set_selected(true)
+	_refresh_controls()
+
+
+func _cycle_device(direction: int) -> void:
+	if devices.is_empty():
+		return
+	var current_index := devices.find(selected_device)
+	var next_index := posmod(current_index + direction, devices.size())
+	_select_device(devices[next_index])
+
+
+func _adjust_selected_flow(amount: float) -> void:
+	if not selected_device or not selected_device.is_siphon:
+		return
+	selected_device.adjust_flow(amount)
+	_refresh_controls()
+
+
+func _on_flow_changed(value: float) -> void:
+	if not selected_device or not selected_device.is_siphon:
+		return
+	selected_device.set_flow_percent(value)
+	_refresh_controls()
+
+
+func _toggle_selected_gate() -> void:
+	if not selected_device or selected_device.is_siphon:
+		return
+	selected_device.toggle_gate()
+	_refresh_controls()
+
+
+func _refresh_controls() -> void:
+	if not selected_device:
+		selected_label.text = "Selected: none"
+		flow_slider.editable = false
+		gate_button.disabled = true
+		return
+
+	if selected_device.is_siphon:
+		selected_label.text = "Selected: %s | Siphon" % selected_device.display_name
+		flow_slider.editable = true
+		flow_slider.set_value_no_signal(selected_device.flow_percent)
+		flow_value.text = "%d%%" % roundi(selected_device.flow_percent)
+		gate_button.disabled = true
+	else:
+		var gate_state := "Open" if selected_device.gate_is_open else "Closed"
+		selected_label.text = "Selected: %s | Gate %s" % [selected_device.display_name, gate_state]
+		flow_slider.editable = false
+		flow_value.text = "--"
+		gate_button.disabled = false
+		gate_button.text = "Close gate" if selected_device.gate_is_open else "Open gate"
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
